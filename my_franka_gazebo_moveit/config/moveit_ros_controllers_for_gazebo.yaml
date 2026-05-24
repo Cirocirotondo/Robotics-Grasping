@@ -1,0 +1,21 @@
+# MoveIt simple controller manager mapping for Gazebo bringup that runs
+# `joint_trajectory_controller` (see franka_gazebo_bringup/config/franka_gazebo_controllers.yaml).
+#
+# This replaces the default `fr3_arm_controller` name from franka_fr3_moveit_config so that
+# MoveIt trajectory execution targets the controller actually spawned in simulation.
+
+controller_names:
+  - joint_trajectory_controller
+
+joint_trajectory_controller:
+  action_ns: follow_joint_trajectory
+  type: FollowJointTrajectory
+  default: true
+  joints:
+    - fr3_joint1
+    - fr3_joint2
+    - fr3_joint3
+    - fr3_joint4
+    - fr3_joint5
+    - fr3_joint6
+    - fr3_joint7

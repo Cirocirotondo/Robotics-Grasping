@@ -15,10 +15,12 @@
 #pragma once
 
 #include <Eigen/Dense>
+#include <mutex>
 #include <string>
 
 #include <controller_interface/controller_interface.hpp>
 #include <franka_example_controllers/robot_utils.hpp>
+#include <geometry_msgs/msg/pose_stamped.hpp>
 #include <moveit_msgs/srv/get_position_ik.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include "franka_semantic_components/franka_cartesian_pose_interface.hpp"
@@ -49,6 +51,7 @@ class JointImpedanceWithIKExampleController : public controller_interface::Contr
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State& previous_state) override;
 
  private:
+  void target_pose_callback(const geometry_msgs::msg::PoseStamped::SharedPtr msg);
   void update_joint_states();
 
   /**
@@ -93,6 +96,7 @@ class JointImpedanceWithIKExampleController : public controller_interface::Contr
   Eigen::Quaterniond orientation_;
   Eigen::Vector3d position_;
   rclcpp::Client<moveit_msgs::srv::GetPositionIK>::SharedPtr compute_ik_client_;
+  rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr target_pose_sub_;
 
   const bool k_elbow_activated_{false};
   bool initialization_flag_{true};
@@ -119,5 +123,10 @@ class JointImpedanceWithIKExampleController : public controller_interface::Contr
   std::vector<double> joint_positions_current_{0, 0, 0, 0, 0, 0, 0};
   std::vector<double> joint_velocities_current_{0, 0, 0, 0, 0, 0, 0};
   std::vector<double> joint_efforts_current_{0, 0, 0, 0, 0, 0, 0};
+
+  std::mutex target_pose_mutex_;
+  Eigen::Vector3d external_target_position_{Eigen::Vector3d::Zero()};
+  Eigen::Quaterniond external_target_orientation_{Eigen::Quaterniond::Identity()};
+  bool has_external_target_{false};
 };
 }  // namespace franka_example_controllers

@@ -1,0 +1,2 @@
+# Cached trajectory pickles (written at runtime)
+*.pkl

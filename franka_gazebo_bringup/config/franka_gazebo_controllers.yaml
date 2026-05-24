@@ -12,8 +12,14 @@
       joint_impedance_example_controller:
         type: franka_example_controllers/JointImpedanceExampleController
 
+      joint_impedance_with_ik_example_controller:
+        type: franka_example_controllers/JointImpedanceWithIKExampleController
+
       joint_state_broadcaster:
         type: joint_state_broadcaster/JointStateBroadcaster
+
+      joint_trajectory_controller:
+        type: joint_trajectory_controller/JointTrajectoryController
       
       mobile_cartesian_velocity_with_ik_example_controller:
         type: franka_example_controllers/MobileCartesianVelocityWithIkExampleController
@@ -55,7 +61,44 @@
         - 1.0
         - 0.5
 
+/**:
+  joint_impedance_with_ik_example_controller:
+    ros__parameters:
+      k_gains:
+        - 600.0
+        - 600.0
+        - 600.0
+        - 600.0
+        - 250.0
+        - 150.0
+        - 50.0
+      d_gains:
+        - 30.0
+        - 30.0
+        - 30.0
+        - 30.0
+        - 10.0
+        - 10.0
+        - 5.0
+
 /**:  
   mobile_cartesian_velocity_with_ik_example_controller:
     ros__parameters:
       robot_type: "tmrv0_2"
+
+/**:
+  joint_trajectory_controller:
+    ros__parameters:
+      joints:
+        - fr3_joint1
+        - fr3_joint2
+        - fr3_joint3
+        - fr3_joint4
+        - fr3_joint5
+        - fr3_joint6
+        - fr3_joint7
+      command_interfaces:
+        - position
+      state_interfaces:
+        - position
+        - velocity

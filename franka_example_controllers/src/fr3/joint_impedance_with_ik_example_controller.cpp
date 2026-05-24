@@ -18,6 +18,8 @@
 #include <cassert>
 #include <cmath>
 #include <exception>
+#include <functional>
+#include <memory>
 #include <string>
 
 #include <chrono>
@@ -73,6 +75,17 @@ void JointImpedanceWithIKExampleController::update_joint_states() {
     joint_velocities_current_[i] = velocity_interface.get_value();
     joint_efforts_current_[i] = effort_interface.get_value();
   }
+}
+
+void JointImpedanceWithIKExampleController::target_pose_callback(
+    const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+  std::lock_guard<std::mutex> lock(target_pose_mutex_);
+  external_target_position_ =
+      Eigen::Vector3d(msg->pose.position.x, msg->pose.position.y, msg->pose.position.z);
+  external_target_orientation_ =
+      Eigen::Quaterniond(msg->pose.orientation.w, msg->pose.orientation.x, msg->pose.orientation.y,
+                         msg->pose.orientation.z);
+  has_external_target_ = true;
 }
 
 Eigen::Vector3d JointImpedanceWithIKExampleController::compute_new_position() {
@@ -155,9 +168,17 @@ controller_interface::return_type JointImpedanceWithIKExampleController::update(
   update_joint_states();
 
   Eigen::Vector3d new_position = compute_new_position();
+  Eigen::Quaterniond target_orientation = orientation_;
+  {
+    std::lock_guard<std::mutex> lock(target_pose_mutex_);
+    if (has_external_target_) {
+      new_position = external_target_position_;
+      target_orientation = external_target_orientation_;
+    }
+  }
 
   auto service_request =
-      create_ik_service_request(new_position, orientation_, joint_positions_current_,
+      create_ik_service_request(new_position, target_orientation, joint_positions_current_,
                                 joint_velocities_current_, joint_efforts_current_);
 
   using ServiceResponseFuture = rclcpp::Client<moveit_msgs::srv::GetPositionIK>::SharedFuture;
@@ -249,6 +270,13 @@ CallbackReturn JointImpedanceWithIKExampleController::on_configure(
   auto collision_client = get_node()->create_client<franka_msgs::srv::SetFullCollisionBehavior>(
       "service_server/set_full_collision_behavior");
   compute_ik_client_ = get_node()->create_client<moveit_msgs::srv::GetPositionIK>("compute_ik");
+  target_pose_sub_ = get_node()->create_subscription<geometry_msgs::msg::PoseStamped>(
+      "~/target_pose", rclcpp::SystemDefaultsQoS(),
+      std::bind(&JointImpedanceWithIKExampleController::target_pose_callback, this,
+                std::placeholders::_1));
+  RCLCPP_INFO(get_node()->get_logger(),
+              "External EE target API ready on topic: /%s/target_pose",
+              get_node()->get_name());
 
   auto timer = std::chrono::duration<double>::zero();
   while (!compute_ik_client_->wait_for_service(kTimeStep) ||

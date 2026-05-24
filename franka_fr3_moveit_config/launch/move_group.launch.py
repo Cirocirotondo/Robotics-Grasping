@@ -117,11 +117,41 @@ def generate_robot_nodes(context, *args, **kwargs):
 
 
 def generate_launch_description():
+    robot_ip_arg = DeclareLaunchArgument(
+        'robot_ip', default_value='dont-care',
+        description='Robot IP or hostname (unused with fake hardware)'
+    )
+    load_gripper_arg = DeclareLaunchArgument(
+        'load_gripper', default_value='false',
+        description='Whether to include the gripper in the robot description'
+    )
+    use_fake_hardware_arg = DeclareLaunchArgument(
+        'use_fake_hardware', default_value='true',
+        description='Use fake hardware interfaces'
+    )
+    fake_sensor_commands_arg = DeclareLaunchArgument(
+        'fake_sensor_commands', default_value='false',
+        description='Enable fake sensor command interfaces'
+    )
+    namespace_arg = DeclareLaunchArgument(
+        'namespace', default_value='',
+        description='Namespace for move_group node'
+    )
+    arm_prefix_arg = DeclareLaunchArgument(
+        'arm_prefix', default_value='',
+        description='Optional arm prefix'
+    )
     db_arg = DeclareLaunchArgument(
         'db', default_value='False', description='Database flag'
     )
 
     return LaunchDescription([
+        robot_ip_arg,
+        load_gripper_arg,
+        use_fake_hardware_arg,
+        fake_sensor_commands_arg,
+        namespace_arg,
+        arm_prefix_arg,
         db_arg,
         OpaqueFunction(function=generate_robot_nodes)
     ])

@@ -1,260 +1,148 @@
-# ROS 2 Integration for Franka Robotics Research Robots
+open the project folder in docker (use VSCode extension if you want to make it easy)
 
-[![CI](https://github.com/frankarobotics/franka_ros2/actions/workflows/ci.yml/badge.svg)](https://github.com/frankarobotics/franka_ros2/actions/workflows/ci.yml)
+# BUILD:
+```colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release```
 
-> **Note:** _franka_ros2_ is not officially supported on Windows.
+```source install/setup.bash```
 
-## Table of Contents
-- [About](#about)
-- [Caution](#caution)
-- [Setup](#setup)
-  - [Local Machine Installation](#local-machine-installation)
-  - [Docker Container Installation](#docker-container-installation)
-- [Test the Setup](#test-the-setup)
-- [Troubleshooting](#troubleshooting)
-  - [libfranka: UDP receive: Timeout error](#libfranka-udp-receive-timeout-error)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+# PACKAGES
+- RVIZ + Moveit: franka_fr3_moveit_config
+- RVIZ + Gazebo: franka_gazebo_bringup
+- RVIZ + Gazebo + Moveit: my_franka_gazebo_moveit
 
-## About
-The **franka_ros2** repository provides a **ROS 2** integration of **libfranka**, allowing efficient control of the Franka Robotics arm within the ROS 2 framework. This project is designed to facilitate robotic research and development by providing a robust interface for controlling the research versions of Franka Robotics robots.
-
-For convenience, we provide Dockerfile and docker-compose.yml files. While it is possible to build **franka_ros2** directly on your local machine, this approach requires manual installation of certain dependencies, while many others will be automatically installed by the **ROS 2** build system (e.g., via **rosdep**). This can result in a large number of libraries being installed on your system, potentially causing conflicts. Using Docker encapsulates these dependencies within the container, minimizing such risks. Docker also ensures a consistent and reproducible build environment across systems. For these reasons, we recommend using Docker.
-
-## Caution
-This package is in rapid development. Users should expect breaking changes and are encouraged to report any bugs via [GitHub Issues page](https://github.com/frankarobotics/franka_ros2/issues).
-
-## Setup
-
-## Franka ROS 2 Dependencies Setup
-
-This repository contains a `.repos` file that helps you clone the required dependencies for Franka ROS 2.
-
-## Prerequisites
-
-## Local Machine Installation
-1. **Install ROS 2 Development environment**
-
-    _**franka_ros2**_ is built upon _**ROS 2 humble**_.
-
-    To set up your ROS 2 environment, follow the official _**humble**_ installation instructions provided [**here**](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html).
-    The guide discusses two main installation options: **Desktop** and **Bare Bones**.
-
-    ### Choose **one** of the following:
-    - **ROS 2 "Desktop Install"** (`ros-humble-desktop`)
-      Includes a full ROS 2 installation with GUI tools and visualization packages (e.g., Rviz and Gazebo).
-      **Recommended** for users who need simulation or visualization capabilities.
-
-    - **"ROS-Base Install (Bare Bones)"** (`ros-humble-ros-base`)
-      A minimal installation that includes only the core ROS 2 libraries.
-      Suitable for resource-constrained environments or headless systems.
-
-    ```bash
-    # replace <YOUR CHOICE> with either ros-humble-desktop or ros-humble-ros-base
-    sudo apt install <YOUR CHOICE>
-    ```
-    ---
-    Also install the **Development Tools** package:
-    ```bash
-    sudo apt install ros-dev-tools
-    ```
-    Installing the **Desktop** or **Bare Bones** should automatically source the **ROS 2** environment but, under some circumstances you may need to do this again:
-    ```bash
-    source /opt/ros/humble/setup.sh
-    ```
-
-2. **Create a ROS 2 Workspace:**
-   ```bash
-   mkdir -p ~/franka_ros2_ws/src
-   cd ~/franka_ros2_ws  # not into src
-   ```
-3. **Clone the Repositories:**
-   ```bash
-    git clone https://github.com/frankarobotics/franka_ros2.git src
-    ```
-4. **Install the dependencies**
-    ```bash
-    vcs import src < src/dependency.repos --recursive --skip-existing
-    ```
-5. **Detect and install project dependencies**
-   ```bash
-   rosdep install --from-paths src --ignore-src --rosdistro humble -y
-   ```
-6. **Build**
-   ```bash
-   # use the --symlinks option to reduce disk usage, and facilitate development.
-   colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
-   ```
-7. **Adjust Enviroment**
-   ```bash
-   # Adjust environment to recognize packages and dependencies in your newly built ROS 2 workspace.
-   source install/setup.sh
-   ```
-
-## Docker Container Installation
-The **franka_ros2** package includes a `Dockerfile` and a `docker-compose.yml`, which allows you to use `franka_ros2` packages without manually installing **ROS 2**. Also, the support for Dev Containers in Visual Studio Code is provided.
-
-For detailed instructions, on preparing VSCode to use the `.devcontainer` follow the setup guide from [VSCode devcontainer_setup](https://code.visualstudio.com/docs/devcontainers/tutorial).
-
-1. **Clone the Repositories:**
-    ```bash
-    git clone https://github.com/frankarobotics/franka_ros2.git
-    cd franka_ros2
-    ```
-    We provide separate instructions for using Docker with Visual Studio Code or the command line. Choose one of the following options:
-
-    Option A: Set up and use Docker from the command line (without Visual Studio Code).
-
-    Option B: Set up and use Docker with Visual Studio Code's Docker support.
-
-### Option A: using Docker Compose
-
-  2. **Save the current user id into a file:**
-      ```bash
-      echo -e "USER_UID=$(id -u $USER)\nUSER_GID=$(id -g $USER)" > .env
-      ```
-      It is needed to mount the folder from inside the Docker container.
-
-  3. **Build the container:**
-      ```bash
-      docker compose build
-      ```
-  4. **Run the container:**
-      ```bash
-      docker compose up -d
-      ```
-  5. **Open a shell inside the container:**
-      ```bash
-      docker exec -it franka_ros2 /bin/bash
-      ```
-  6. **Clone the latests dependencies:**
-      ```bash
-      vcs import src < src/dependency.repos --recursive --skip-existing
-      ```
-  7. **Build the workspace:**
-      ```bash
-      colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
-      ```
-  7. **Source the built workspace:**
-      ```bash
-      source install/setup.bash
-      ```
-  8. **When you are done, you can exit the shell and delete the container**:
-      ```bash
-      docker compose down -t 0
-      ```
-
-### Option B: using Dev Containers in Visual Studio Code
-
-  2. **Open Visual Studio Code ...**
-
-        Then, open folder  `franka_ros2`
-
-  3. **Choose `Reopen in container` when prompted.**
-
-      The container will be built automatically, as required.
-
-  4. **Clone the latests dependencies:**
-      ```bash
-      vcs import src < src/dependency.repos --recursive --skip-existing
-      ```
-
-  5. **Open a terminal and build the workspace:**
-      ```bash
-      colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
-      ```
-  6. **Source the built workspace environment:**
-      ```bash
-      source install/setup.bash
-      ```
-
-
-# Test the build
-   ```bash
-   colcon test
-   ```
-> Remember, franka_ros2 is under development.
-> Warnings can be expected.
-
-## Test the Setup
-
-### Run a sample ROS 2 application
-
-To verify that your setup works correctly without a robot, you can run the following command to use dummy hardware:
-
+# How to use my_franka_gazebo_moveit
+1. Build and Source:
 ```bash
-ros2 launch franka_fr3_moveit_config moveit.launch.py robot_ip:=dont-care use_fake_hardware:=true
-```
-You can use the arguments `load_gripper` to activate or deactivate the end-effector and `ee_id` to set which end-effector you want to use. By default, the Franka Hand is activated.
-
-If you want to run this example with namespaces, you would need to use the argument `namespace` and manually write your namespace in `moveit.rviz` under `Move Group Namespace`.
-
-### Run a ROS 2 example controller
-
-To run any example controller, make sure to add your desired configuration in `franka.config.yaml` and run:
-
-```bash
-ros2 launch franka_bringup example.launch.py controller_name:=your_desired_controller
-```
-You can select one of the controllers from `controllers.yaml`.
-
-### Run different controllers for different robots
-
-If you want to run a specific controller for each robot, you must specify the controllers you want to run as follows (example for three robots):
-
-```bash
-ros2 launch franka_bringup example.launch.py controller_names:="cartesian_elbow_example_controller,joint_impedance_example_controller,cartesian_velocity_example_controller"
-```
-If less controllers than the number of robots are specified, only the first controller would be used for all the robots. TMR controllers can also be used.
-
-### Move the TMRv0.2
-
-You can move the TMRv0.2 either:
-
-- By using a remote XBOX controller:
-
-```bash
-ros2 launch franka_bringup mobile_teleop.launch.py controller_names:="mobile_cartesian_velocity_example_controller"
+cd /ros2_ws
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
 ```
 
-This launch file spawns the required additional nodes for remote control.
+2. Run the Launch:
+```ros2 launch my_franka_gazebo_moveit gazebo_moveit.launch.py```
 
-- By using the PC keyboard:
+# How to use franka_gazebo_bringup
+`ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py `
 
-Launch on one terminal:
+
+# How to use controllo_con_cubetto
 ```bash
-ros2 launch franka_bringup example.launch.py controller_names:="mobile_cartesian_velocity_example_controller"
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+ros2 launch controllo_con_cubetto fr3_gazebo_with_controller.launch.py
 ```
-On another terminal launch:
+This launch file launches, above other stuff, the controller 'joint_trajectory_controller', which allows to send desired trajectories to the joints.
+Now, if you want to move the joints, you can send commands like this:
 ```bash
-`ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true --remap /cmd_vel:=/${NS}/mobile_cartesian_velocity_controller/cmd_vel`
+ros2 action send_goal /joint_trajectory_controller/follow_joint_trajectory \
+control_msgs/action/FollowJointTrajectory \
+"{
+  trajectory: {
+    joint_names: [fr3_joint1, fr3_joint2, fr3_joint3, fr3_joint4, fr3_joint5, fr3_joint6, fr3_joint7],
+    points: [
+      {positions: [0.0, -0.3, 0.0, -2.0, 0.0, 1.7, 0.7], time_from_start: {sec: 3}}
+    ]
+  }
+}"
 ```
-Replace ${NS} with the corresponding namespace.
 
-### Run Gazebo examples with ROS 2
+Now, if you want you can start moveit using the simple launcher from the package franka_fr3_moveit_config:
+```ros2 launch franka_fr3_moveit_config move_group.launch.py   use_fake_hardware:=true   robot_ip:=dont-care   load_gripper:=false```
 
-If you want to use Gazebo to run your code, you can find some examples here: [franka_gazebo](./franka_gazebo/README.md)
+You will see that this will create a service (ros2 service list) named \compute_ik
 
-## Troubleshooting
-### `libfranka: UDP receive: Timeout error`
 
-If you encounter a UDP receive timeout error while communicating with the robot, avoid using Docker Desktop. It may not provide the necessary real-time capabilities required for reliable communication with the robot. Instead, using Docker Engine is sufficient for this purpose.
 
-A real-time kernel is essential to ensure proper communication and to prevent timeout issues. For guidance on setting up a real-time kernel, please refer to the [Franka installation documentation](https://frankarobotics.github.io/docs/installation_linux.html#setting-up-the-real-time-kernel).
+# To launch everything together (Gazebo + Moveit): 
+Use controllo_con_cubetto/launch/fr3_gazebo_with_controller_moveit.launch.py:
 
-## Contributing
+```ros2 launch controllo_con_cubetto fr3_gazebo_with_controller_moveit.launch.py```
 
-Contributions are welcome! Please see [CONTRIBUTING.md](https://github.com/frankarobotics/franka_ros2/blob/humble/CONTRIBUTING.md) for more details on how to contribute to this project.
+oppure, se vuoi il gripper:
+```ros2 launch controllo_con_cubetto fr3_gazebo_with_controller_moveit.launch.py load_gripper:=true```
 
-## License
 
-All packages of franka_ros2 are licensed under the Apache 2.0 license.
+# NOTA:
+moveitpy è disponibile solo per ROS2 jazzy, almeno nella versione binaria.
+Noi però dobbiamo usare ROS2 humble, dal momento che è quello per cui è stato dato il supporto per il braccio franka.
+Dunque, se si vuole usare moveit bisogna usare il pacchetto fornito dalla community, ossia pymoveit2:
 
-## Contact
+Per vedere quali pacchetti puoi installare con apt: `apt-cache search ros-humble | grep -i moveit | grep -i py`
+Installa pymoveit2: `sudo apt install ros-humble-pymoveit2`
 
-For questions or support, please open an issue on the [GitHub Issues](https://github.com/frankarobotics/franka_ros2/issues) page.
+Nota che non potrai utilizzare le sintassi standard viste in moveit: ad esempio, `from moveit.planning import MoveItPy` diventerà `from pymoveit2 import MoveIt2`
 
-See the [Franka Control Interface (FCI) documentation](https://frankarobotics.github.io/docs) for more information.
 
-[def]: #docker-container-installation
+
+
+-----------
+I'm trying to launch also a controller to take the current position and then move the robot by giving the desired EE position and then inverse the kinematics.
+
+However, there are two main problems:
+1. I can't make python executables! No clue why... this is why I have also created the same, but in cpp.
+2. probably, there is still something missing in how i set up moveit. Most of the stuff works, but:
+  1. i cannot send the command via rviz
+  2. if I launch the script (ros2 run controllo_con_cubetto_cpp moveit_cartesian_step -- --dx 0.05 --dy 0.0 --dz 0.0), I get the following error:
+  ```bash
+[ERROR] [1777654906.358468584] [moveit_cartesian_step]: Could not find parameter robot_description_semantic and did not receive robot_description_semantic via std_msgs::msg::String subscription within 10.000000 seconds.
+Error:   Could not parse the SRDF XML File. Error=XML_ERROR_EMPTY_DOCUMENT ErrorID=13 (0xd) Line number=0
+         at line 732 in ./src/model.cpp
+[ERROR] [1777654906.392571819] [moveit_rdf_loader.rdf_loader]: Unable to parse SRDF
+[FATAL] [1777654906.393127265] [move_group_interface]: Unable to construct robot model. Please make sure all needed information is on the parameter server.
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  Unable to construct robot model. Please make sure all needed information is on the parameter server.
+[ros2run]: Aborted
+user@simone-Predator-PHN16-72:/ros2
+  ```
+
+
+
+
+## Checklist moveit
+
+Ti lascio una checklist rapida e concreta per vedere se movit è up and running.
+
+### 1) Nodi principali attivi
+ros2 node list | grep -E "move_group|controller_manager|robot_state_publisher|rviz"
+Attesi:
+
+/move_group
+/controller_manager
+/robot_state_publisher
+/rviz2... (se RViz avviato)
+
+### 2) Controller ROS2 attivi
+ros2 control list_controllers
+Attesi almeno:
+
+joint_state_broadcaster ... active
+joint_trajectory_controller ... active
+
+### 3) MoveIt services disponibili
+ros2 service list | grep -E "compute_ik|plan_kinematic_path|execute_trajectory|get_planning_scene"
+Attesi:
+
+/compute_ik
+/plan_kinematic_path
+/execute_trajectory
+/get_planning_scene
+### 4) Action server di esecuzione
+ros2 action list | grep follow_joint_trajectory
+Atteso:
+
+/joint_trajectory_controller/follow_joint_trajectory
+### 5) Topic stato giunti
+ros2 topic hz /joint_states
+ros2 topic echo -n 1 /joint_states
+Atteso:
+
+frequenza > 0
+messaggio valido con name/position
+### 6) Test funzionale end-to-end (il più importante)
+In RViz (MotionPlanning):
+
+scegli gruppo fr3_arm
+imposta un target semplice
+Plan poi Execute
+Se questo funziona, la pipeline completa (Gazebo + controllers + MoveIt + execution) è OK ✅
+
